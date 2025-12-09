@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: "{{ role_path }}/../../../sshkeys"
     state: directory
-    mode: '0700'
+    mode: "0700"
 
 - name: ssh key
   community.crypto.openssh_keypair:
@@ -60,15 +60,15 @@
     rules:
       - proto: tcp
         ports:
-        - 22
+          - 22
         cidr_ip: 0.0.0.0/0
         rule_desc: allow incoming ssh
       - proto: tcp
         ports:
-        - 80
-        - 3000
-        - 5000
-        - 9090
+          - 80
+          - 3000
+          - 5000
+          - 9090
         cidr_ip: 0.0.0.0/0
         rule_desc: allow incoming http for todo, grafana, and prometheus
       - proto: all
@@ -84,7 +84,7 @@
 
 - name: find ami
   amazon.aws.ec2_ami_info:
-    region: '{{ aws_region }}'
+    region: "{{ aws_region }}"
     owners: "{{ aws_ubuntu_owner }}"
     filters:
       name: "{{ aws_ubuntu_image }}"
@@ -132,7 +132,7 @@
 - name: collect lb targets
   ansible.builtin.set_fact:
     aws_lb_tgt: "{{ aws_lb_tgt|default([]) + [{'Id': item.value.ip}] }}"
-  when: 
+  when:
     - item.value.type == 'master'
     - aws_lb is defined
   with_dict: "{{ aws_instances }}"
@@ -170,7 +170,7 @@
 - name: fetch host keys
   ansible.builtin.shell: aws ec2 get-console-output --region {{ aws_region }} --instance-id {{ item[2] }} --output text|sed -n 's/ecdsa-sha2-nistp256 \([^ ]*\).*/\1/p'
   register: aws_ec2_host_keys
-  until: aws_ec2_host_keys.stdout|length
+  until: aws_ec2_host_keys.stdout|length > 0
   delay: 30
   retries: 30
   with_list: "{{ aws_ec2_instance_data }}"
@@ -187,4 +187,4 @@
   ansible.builtin.template:
     src: aws-ssh.sh.j2
     dest: "{{ playbook_dir }}/aws-ssh.sh"
-    mode: '0755'
+    mode: "0755"
